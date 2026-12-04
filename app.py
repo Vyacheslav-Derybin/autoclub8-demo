@@ -12,6 +12,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.middleware.base import BaseHTTPMiddleware
 
 import db
 
@@ -19,6 +20,21 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 
 app = FastAPI(title="Автоклуб8 · демо записи", docs_url="/api/docs", redoc_url=None)
+
+
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    """Минимальные защитные заголовки для демо-приложения."""
+
+    async def dispatch(self, request, call_next):
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+        return response
+
+
+app.add_middleware(SecurityHeadersMiddleware)
 
 
 class BookingIn(BaseModel):
