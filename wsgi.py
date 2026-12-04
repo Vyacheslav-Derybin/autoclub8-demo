@@ -13,7 +13,7 @@ import db  # noqa: E402
 
 db.init()
 
-from a2wsgi import WSGIMiddleware  # noqa: E402
+from a2wsgi import ASGIMiddleware  # noqa: E402
 from app import app  # noqa: E402
 
-application = WSGIMiddleware(app)
+application = ASGIMiddleware(app)
