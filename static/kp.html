@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Автоклуб8 — онлайн-запись для автосервиса</title>
+<style>
+  :root {
+    --bg: #f1f4f0;
+    --surface: #ffffff;
+    --surface-2: #f7f9f6;
+    --ink: #16211c;
+    --ink-2: #4c5c54;
+    --ink-3: #6e8077;
+    --line: #d6ddd7;
+    --line-strong: #b7c3ba;
+    --brand: #16876a;
+    --brand-deep: #0d5f4a;
+    --brand-soft: #e1f1e9;
+    --brand-tint: #f0f8f4;
+    --copper: #a96b34;
+    --copper-soft: #f7ece0;
+    --shadow: 0 18px 40px -26px rgba(18, 32, 26, 0.35);
+    --font-text: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-num: "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", sans-serif;
+    --font-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+    --r: 4px;
+    --r-lg: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+
+  /* ── Кнопки и ряды ─────────────────────────────────── */
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 24px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); font: 600 15px/1 var(--font-text); text-decoration: none; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, background 0.2s; }
+  .btn:hover { border-color: var(--brand); box-shadow: 0 10px 28px -14px rgba(22, 135, 106, 0.5); transform: translateY(-1px); }
+  .btn-primary { background: linear-gradient(120deg, var(--brand-deep), var(--brand)); border-color: transparent; color: #ffffff; box-shadow: 0 12px 30px -14px rgba(22, 135, 106, 0.7); }
+  .btn-primary:hover { background: linear-gradient(120deg, var(--brand), var(--brand-deep)); box-shadow: 0 14px 34px -14px rgba(22, 135, 106, 0.8); }
+  .btn-ghost { background: var(--surface); color: var(--brand-deep); }
+  .btn-ghost:hover { border-color: var(--brand); color: var(--brand-deep); }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--font-text); }
+  a { color: inherit; }
+  h1, h2, h3 { margin: 0; }
+  .w { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── Шапка ─────────────────────────────────────── */
+  .nav { position: sticky; top: 0; z-index: 50; background: color-mix(in oklch, var(--surface) 86%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .nav .w { display: flex; align-items: center; gap: 16px; height: 64px; }
+  .logo { display: flex; align-items: center; gap: 10px; font: 700 16px/1 var(--font-num); text-decoration: none; }
+  .logo i { width: 34px; height: 34px; display: grid; place-items: center; background: var(--brand); color: #fff; font-style: normal; border-radius: var(--r); font-size: 14px; }
+  .nav-links { display: flex; gap: 4px; margin-left: auto; }
+  .nav-links a { padding: 8px 12px; border-radius: 999px; font-size: 14px; color: var(--ink-2); text-decoration: none; }
+  .nav-links a:hover { background: var(--brand-soft); color: var(--brand-deep); }
+  .nav .btn { flex: none; }
+
+  /* ── Герой ─────────────────────────────────────── */
+  .hero { padding: 72px 0 64px; }
+  .hero .w { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
+  .tag { display: inline-block; font: 700 12px/1 var(--font-num); letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand-deep); background: var(--brand-soft); border-radius: 999px; padding: 7px 14px; margin-bottom: 20px; }
+  .hero h1 { font-size: clamp(32px, 4.6vw, 52px); line-height: 1.08; letter-spacing: -0.025em; margin-bottom: 16px; }
+  .hero h1 em { font-style: normal; color: var(--brand-deep); }
+  .hero .lead { color: var(--ink-2); font-size: 17px; max-width: 520px; margin-bottom: 26px; }
+  .hero .row { gap: 10px; }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+  .stat { border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-lg); padding: 12px 16px; min-width: 130px; }
+  .stat b { display: block; font: 700 22px/1.1 var(--font-num); color: var(--brand-deep); }
+  .stat small { color: var(--ink-3); font-size: 12.5px; }
+  .hero-card { background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--brand); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 26px; }
+  .hero-card h3 { font-size: 16px; margin-bottom: 12px; }
+  .hero-card ul { margin: 0; padding: 0; list-style: none; }
+  .hero-card li { padding: 8px 0 8px 26px; position: relative; border-bottom: 1px solid var(--grid-line); font-size: 14.5px; color: var(--ink-2); }
+  .hero-card li:last-child { border-bottom: 0; }
+  .hero-card li::before { content: ""; position: absolute; left: 4px; top: 16px; width: 9px; height: 9px; border-radius: 50%; background: var(--brand); }
+
+  /* ── Секции ─────────────────────────────────────── */
+  section.block { padding: 56px 0; }
+  section.block.alt { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 28px; }
+  .sec-n { font: 700 15px/1 var(--font-num); color: var(--brand); border: 1px solid var(--line-strong); border-radius: 999px; padding: 5px 12px; flex: none; }
+  .sec-head h2 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -0.02em; }
+  .sec-head p { margin: 0 0 0 auto; color: var(--ink-3); font-size: 14px; max-width: 340px; text-align: right; }
+
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 22px; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--line-strong); }
+  .card .ic { display: block; font: 700 12px/1 var(--font-num); letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand-deep); margin-bottom: 14px; }
+  .card.copper .ic { color: var(--copper); }
+  .card h3 { font-size: 17px; margin-bottom: 8px; }
+  .card p { margin: 0; font-size: 14px; color: var(--ink-2); }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 24px; position: relative; }
+  .step .num { font: 700 34px/1 var(--font-num); color: var(--brand); display: block; margin-bottom: 14px; }
+  .step h3 { font-size: 16px; margin-bottom: 6px; }
+  .step p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+
+  .screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .screen { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 20px; }
+  .screen .label { font: 700 11px/1 var(--font-num); letter-spacing: 0.08em; text-transform: uppercase; color: var(--copper); margin-bottom: 8px; }
+  .screen h3 { font-size: 15.5px; margin-bottom: 6px; }
+  .screen p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+
+  .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .price-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 26px; text-align: center; }
+  .price-card.main { border-top: 4px solid var(--brand); background: var(--brand-tint); }
+  .price-card .unit { font: 700 12px/1 var(--font-num); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+  .price-card .price { font: 700 34px/1.1 var(--font-num); color: var(--brand-deep); display: block; margin: 12px 0 10px; }
+  .price-card p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+
+  .about { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .about p { margin: 0 0 12px; color: var(--ink-2); font-size: 15px; }
+  .about .ilinks { display: flex; flex-direction: column; gap: 8px; }
+  .about .ilinks a { color: var(--brand-deep); font-weight: 600; text-decoration: none; border-bottom: 1px solid transparent; }
+  .about .ilinks a:hover { border-color: var(--brand); }
+  .about .lbl { font: 700 11px/1 var(--font-num); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 2px; }
+
+  .faq { display: grid; gap: 10px; }
+  .faq details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px 20px; }
+  .faq summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+  .faq details p { margin: 10px 0 0; color: var(--ink-2); font-size: 14px; }
+
+  /* ── CTA и футер ─────────────────────────────────── */
+  .cta-block { padding: 64px 0 72px; }
+  .cta-inner { background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--brand); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 44px 32px; text-align: center; }
+  .cta-inner h2 { font-size: clamp(26px, 3.4vw, 36px); letter-spacing: -0.02em; margin-bottom: 10px; }
+  .cta-inner p { color: var(--ink-2); max-width: 560px; margin: 0 auto 26px; }
+  .cta-buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .cta-buttons .btn { min-width: 240px; justify-content: center; }
+  .cta-note { margin-top: 16px; font-size: 12.5px; color: var(--ink-3); }
+  .foot { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--ink-3); font-size: 13px; }
+  .foot .w { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+  .foot a { color: var(--brand-deep); }
+
+  @media (max-width: 900px) {
+    .hero .w { grid-template-columns: 1fr; gap: 28px; }
+    .about { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+  }
+  @media (max-width: 640px) {
+    .w { padding: 0 16px; }
+    section.block { padding: 40px 0; }
+    .sec-head { flex-wrap: wrap; }
+    .sec-head p { margin-left: 0; text-align: left; }
+    .cta-inner { padding: 30px 18px; }
+    .cta-buttons .btn { min-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ШАПКА -->
+<header class="nav">
+  <div class="w">
+    <a class="logo" href="#top"><i>A8</i>Автоклуб8</a>
+    <nav class="nav-links">
+      <a href="#problem">Проблема</a>
+      <a href="#solution">Решение</a>
+      <a href="#kit">Комплект</a>
+      <a href="#steps">Этапы</a>
+      <a href="#price">Цена</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <a class="btn btn-primary" href="https://ai-deryabin.ru/demo" target="_blank" rel="noopener">Демо</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ГЕРОЙ -->
+  <section class="hero">
+    <div class="w">
+      <div>
+        <span class="tag">Коммерческое предложение</span>
+        <h1>Клиенты записываются сами. <em>Сервис работает без лишних звонков.</em></h1>
+        <p class="lead">Онлайн-запись, админка смены, напоминания в Telegram и MAX, живая панель для монитора. Один комплект — одна база — без доступа к вашей CRM.</p>
+        <div class="row">
+          <a class="btn btn-primary" href="https://ai-deryabin.ru/demo" target="_blank" rel="noopener">Смотреть демо</a>
+          <a class="btn btn-ghost" href="https://ai-deryabin.ru/" target="_blank" rel="noopener">Мое портфолио</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><b>4 шага</b><small>запись клиента</small></div>
+          <div class="stat"><b>5 частей</b><small>полный комплект</small></div>
+          <div class="stat"><b>24/7</b><small>заявки не теряются</small></div>
+          <div class="stat"><b>2 мессенджера</b><small>Telegram и MAX</small></div>
+        </div>
+      </div>
+      <div class="hero-card">
+        <h3>Что получает сервис</h3>
+        <ul>
+          <li>Клиент сам выбирает услугу и свободное время.</li>
+          <li>Подтверждение и напоминания — автоматически.</li>
+          <li>Администратор видит смену и статусы ремонта.</li>
+          <li>Панель на мониторе в цехе — живая картина дня.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПРОБЛЕМА -->
+  <section class="block alt" id="problem">
+    <div class="w">
+      <div class="sec-head"><span class="sec-n">01</span><h2>Знакомо?</h2><p>Три ситуации, которые стоят записей и времени</p></div>
+      <div class="grid3">
+        <div class="card"><span class="ic">ЗВОНКИ</span><h3>«Когда будет готово?»</h3><p>Администратор отвлекается на звонки о статусе, а клиент всё равно не знает, когда забирать машину.</p></div>
+        <div class="card copper"><span class="ic">НЕЯВКИ</span><h3>Записались и забыли</h3><p>Запись по телефону не напоминает о себе. Утренние «не приехали» — пустые посты и потерянная выручка.</p></div>
+        <div class="card"><span class="ic">НОЧЬ</span><h3>Просьба «перезвоните»</h3><p>Вечером и в выходные заявку оставить негде — клиент уходит к конкуренту.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- РЕШЕНИЕ -->
+  <section class="block" id="solution">
+    <div class="w">
+      <div class="sec-head"><span class="sec-n">02</span><h2>Как это работает</h2><p>Простой сценарий из трёх шагов</p></div>
+      <div class="steps">
+        <div class="step"><span class="num">1</span><h3>Клиент выбирает</h3><p>Услугу, удобное время, автомобиль и телефон — за 4 шага на телефоне или компьютере.</p></div>
+        <div class="step"><span class="num">2</span><h3>Администратор подтверждает</h3><p>Запись появляется в админке. Одно нажатие — статус «подтверждён» и сообщение клиенту.</p></div>
+        <div class="step"><span class="num">3</span><h3>Клиент получает сообщения</h3><p>Подтверждение, напоминания за день и за 2 часа, статус ремонта — в Telegram или MAX.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- КОМПЛЕКТ -->
+  <section class="block alt" id="kit">
+    <div class="w">
+      <div class="sec-head"><span class="sec-n">03</span><h2>Что входит в комплект</h2><p>Пять частей одной системы</p></div>
+      <div class="grid3">
+        <div class="card"><span class="ic">ЧАСТЬ 1</span><h3>Онлайн-запись</h3><p>Форма для клиента: услуги, свободное время, марка/модель с поиском, телефон. Подтверждение с номером записи и файлом «в календарь».</p></div>
+        <div class="card"><span class="ic">ЧАСТЬ 2</span><h3>Админка смены</h3><p>Колонки статусов: записан → подтверждён → в работе → готов → выдан. Неявки, загрузка постов, средний чек, корпоративные парки.</p></div>
+        <div class="card"><span class="ic">ЧАСТЬ 3</span><h3>Сообщения клиенту</h3><p>Подтверждение, «в работе», «готово» и напоминания — в Telegram и российском MAX на той же базе.</p></div>
+        <div class="card copper"><span class="ic">ЧАСТЬ 4</span><h3>Панель для монитора</h3><p>Живой дашборд: расписание дня, «что сейчас в работе», показатели. Открывается одной кнопкой рядом с админкой.</p></div>
+        <div class="card"><span class="ic">ЧАСТЬ 5</span><h3>Единая база</h3><p>Сайт, админка и боты работают с одной базой: запись из любого источника сразу видна администратору.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЭКРАНЫ -->
+  <section class="block" id="screens">
+    <div class="w">
+      <div class="sec-head"><span class="sec-n">04</span><h2>Четыре экрана</h2><p>Один комплект для всех</p></div>
+      <div class="screens">
+        <div class="screen"><span class="label">Клиент</span><h3>Страница записи</h3><p>Услуга, дата, свободное время, автомобиль, телефон.</p></div>
+        <div class="screen"><span class="label">Администратор</span><h3>Смена</h3><p>Статусы в колонках, лента сообщений клиенту, напоминания на завтра.</p></div>
+        <div class="screen"><span class="label">Монитор</span><h3>Панель</h3><p>Живой экран для цеха или офиса: что сейчас в работе.</p></div>
+        <div class="screen"><span class="label">Мессенджер</span><h3>Бот</h3><p>Запись прямо в чате; статусы приходят туда же.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЭТАПЫ -->
+  <section class="block alt" id="steps">
+    <div class="w">
+      <div class="sec-head"><span class="sec-n">05</span><h2>Этапы</h2><p>От пилота до запуска</p></div>
+      <div class="steps">
+        <div class="step"><span class="num">1</span><h3>Пилот</h3><p>Бесплатно показываю демо на ваших данных за 10–30 минут.</p></div>
+        <div class="step"><span class="num">2</span><h3>Согласование</h3><p>Услуги и цены с вашего сайта, схема полей, срок и стоимость — в договоре.</p></div>
+        <div class="step"><span class="num">3</span><h3>Подключение</h3><p>Токены мессенджеров, публикация, настройка мастеров и постов.</p></div>
+        <div class="step"><span class="num">4</span><h3>Поддержка</h3><p>Обучение администратора, памятка, бэкапы и обновления.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЦЕНА -->
+  <section class="block" id="price">
+    <div class="w">
+      <div class="sec-head"><span class="sec-n">06</span><h2>Стоимость</h2><p>Ориентиры для обсуждения</p></div>
+      <div class="price-grid">
+        <div class="price-card"><span class="unit">Пилот</span><span class="price">0 ₽</span><p>На ваших данных, без обязательств</p></div>
+        <div class="price-card main"><span class="unit">Комплект · разово</span><span class="price">20–35 тыс ₽</span><p>Запись + админка + боты + панель</p></div>
+        <div class="price-card"><span class="unit">Поддержка · в месяц</span><span class="price">3–5 тыс ₽</span><p>Домен, сервер, обновления, бэкапы</p></div>
+      </div>
+      <p style="margin:18px 0 0;font-size:13.5px;color:var(--ink-3)">Точные условия фиксируем в договоре до старта работ.</p>
+    </div>
+  </section>
+
+  <!-- КТО Я -->
+  <section class="block alt" id="about">
+    <div class="w">
+      <div class="sec-head"><span class="sec-n">07</span><h2>Кто я</h2><p>Исполнитель</p></div>
+      <div class="about">
+        <div>
+          <p><b>Вячеслав Дерябин</b>, Нижний Новгород. 15 лет в строительстве, из них 10 — инженером: сметы и проектная документация изнутри.</p>
+          <p>Сейчас автоматизирую рутину с данными и документами: парсинг, таблицы, боты, ИИ-агенты, сайты. Работаю по договору.</p>
+        </div>
+        <div class="ilinks">
+          <span class="lbl">Мои работы</span>
+          <a href="https://ai-deryabin.ru" target="_blank" rel="noopener">Витрина работ — ai-deryabin.ru</a>
+          <a href="https://arsenalcom.ru" target="_blank" rel="noopener">Кейс: сайт «Арсенал» (живой)</a>
+          <a href="https://ai-deryabin.ru/ivanovs/demo.html" target="_blank" rel="noopener">Кейс: онлайн-запись «Ивановы»</a>
+          <a href="https://kwork.ru/user/neuroexpertai" target="_blank" rel="noopener">Профиль на Kwork</a>
+          <a href="https://www.fl.ru/users/slava-derjbin/" target="_blank" rel="noopener">Профиль на FL.ru</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="block" id="faq">
+    <div class="w">
+      <div class="sec-head"><span class="sec-n">08</span><h2>Частые вопросы</h2></div>
+      <div class="faq">
+        <details><summary>Это внедрение в нашу систему?</summary><p>Нет. Это отдельный комплект: свой сайт записи, своя админка и боты. К вашей CRM и 1С не подключаемся.</p></details>
+        <details><summary>Что нужно от нас?</summary><p>Список услуг с ценами (с вашего сайта), телефоны/контакты, токены мессенджеров для отправки сообщений и домен или хостинг для публикации.</p></details>
+        <details><summary>А если не понравится?</summary><p>Пилот бесплатный и ничего не обязывает. Вы видите рабочее демо на своих данных до оплаты.</p></details>
+        <details><summary>Можно ли добавить что-то своё?</summary><p>Да, комплект легко адаптируется: другие услуги, цвета, бренд, дополнительные сценарии — обсуждаем отдельно.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ФИНАЛЬНЫЙ ПРИЗЫВ -->
+  <section class="cta-block" id="contacts">
+    <div class="w">
+      <div class="cta-inner">
+        <h2>Посмотрите сами</h2>
+        <p>Рабочее демо комплекта и моя витрина с другими проектами — две кнопки ниже.</p>
+        <div class="cta-buttons">
+          <a class="btn btn-primary" href="https://ai-deryabin.ru/demo" target="_blank" rel="noopener">Смотреть демо</a>
+          <a class="btn btn-ghost" href="https://ai-deryabin.ru/" target="_blank" rel="noopener">Мое портфолио</a>
+        </div>
+        <p class="cta-note">Telegram: <a href="https://t.me/Vyacheslav_Neuro" target="_blank" rel="noopener">@Vyacheslav_Neuro</a> · Почта: <a href="mailto:neuroexpertv.d@gmail.com">neuroexpertv.d@gmail.com</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="w">
+    <span>Автоклуб8 · демо-данные тестовые · без доступа к вашей CRM</span>
+    <span>Вячеслав Дерябин · <a href="https://ai-deryabin.ru" target="_blank" rel="noopener">ai-deryabin.ru</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,21 @@
+[Unit]
+Description=Autoclub8 booking app
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/opt/autoclub8-demo
+EnvironmentFile=-/opt/autoclub8-demo/.env
+ExecStart=/opt/autoclub8-demo/.venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 8030
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/autoclub8-demo/data
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

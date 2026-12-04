@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Автоклуб8 · панель смены</title>
+<link rel="stylesheet" href="/static/panel.css">
+</head>
+<body>
+<header class="p-head">
+  <div class="p-brand">
+    <span class="p-logo">A8</span>
+    <div><strong>Автоклуб8</strong><small>панель смены · живой режим</small></div>
+  </div>
+  <div class="p-nav">
+    <button class="p-btn" id="prev-day" type="button" aria-label="Предыдущий день">←</button>
+    <button class="p-date" id="today-btn" type="button">
+      <span id="day-label"></span><small id="weekday-label"></small>
+    </button>
+    <button class="p-btn" id="next-day" type="button" aria-label="Следующий день">→</button>
+  </div>
+  <div class="p-live">
+    <span class="p-dot"></span><span id="live-label">live</span>
+    <span class="p-sync" id="sync-label">обновлено —:—</span>
+  </div>
+</header>
+
+<main class="p-main">
+  <section class="p-kpis" id="kpis"></section>
+
+  <div class="p-grid">
+    <section class="p-col p-col-main">
+      <div class="p-col-head">
+        <h2>Расписание дня</h2>
+        <span class="p-tag" id="timeline-count"></span>
+      </div>
+      <div class="p-timeline" id="timeline"></div>
+    </section>
+
+    <aside class="p-col p-col-side">
+      <div class="p-block">
+        <div class="p-col-head"><h2>Сейчас</h2><span class="p-tag">наблюдение</span></div>
+        <div class="p-now" id="now-box"></div>
+      </div>
+      <div class="p-block">
+        <div class="p-col-head"><h2>События</h2><span class="p-tag">лента</span></div>
+        <div class="p-feed" id="feed"></div>
+      </div>
+      <div class="p-block">
+        <div class="p-col-head"><h2>Завтра</h2><span class="p-tag" id="tomorrow-count"></span></div>
+        <div class="p-tomorrow" id="tomorrow"></div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="p-foot">Автоклуб8 · демо · данные локальные · обновление каждые 20 секунд</footer>
+
+<script src="/static/panel.js"></script>
+</body>
+</html>

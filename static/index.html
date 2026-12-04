@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Автоклуб8: демо записи в сервис</title>
+<meta name="description" content="Рабочий прототип записи в автосервис: клиент, админка смены и Telegram-бот на одной базе.">
+<link rel="stylesheet" href="/static/app.css">
+<style>
+/* Hallmark */
+  html, body { overflow-x: clip; }
+  *:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+  a:active, button:active, .btn:active, .icon-btn:active, .chip:active, .switch-btn:active, .slot-btn:active, .date-btn:active, .svc:active, .remind-btn:active, .bcard-action:active { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-deep); }
+  button:disabled, input:disabled, select:disabled, textarea:disabled, .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="brand-mark">A8</span>
+      <span class="brand-text">
+        <strong>Автоклуб8</strong>
+        <small>Садовники 11А, работа с 9:00 до 21:00</small>
+      </span>
+    </div>
+
+    <nav class="switcher" aria-label="Экраны демо">
+      <button class="switch-btn is-active" data-view="client" aria-pressed="true">Клиент</button>
+      <button class="switch-btn" data-view="admin" aria-pressed="false">Админка</button>
+      <button class="switch-btn" id="open-panel" title="Панель смены для монитора — откроется в новой вкладке" aria-pressed="false">Панель</button>
+      <button class="switch-btn" data-view="bot" aria-pressed="false">Telegram-бот</button>
+    </nav>
+
+    <div class="topbar-right">
+      <span class="demo-tag">демо · данные тестовые</span>
+      <a class="top-phone" href="tel:+74996478946">8 (499) 647-89-46</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ЭКРАН КЛИЕНТА -->
+  <section class="view is-active" data-view-panel="client">
+    <div class="wrap">
+      <div class="intro">
+        <div class="intro-copy">
+          <h1>Машина в сервис<br>за четыре шага.</h1>
+          <p class="lede">Выберите работу, время и оставьте телефон. Подтверждение и напоминания придут в Telegram: за день и за два часа до визита.</p>
+        </div>
+        <ul class="facts">
+          <li><strong>4,7</strong><span>рейтинг на Яндекс Картах</span></li>
+          <li><strong>180</strong><span>дней гарантии на работы</span></li>
+          <li><strong>2010</strong><span>год основания сервиса</span></li>
+        </ul>
+      </div>
+
+      <div class="client-grid">
+        <div class="flow">
+
+          <section class="step" id="step-1">
+            <div class="step-head">
+              <span class="step-num">01</span>
+              <h2>Что нужно сделать</h2>
+              <span class="step-hint">цены с сайта сервиса</span>
+            </div>
+            <div class="service-grid" id="service-grid" role="list"></div>
+          </section>
+
+          <section class="step" id="step-2">
+            <div class="step-head">
+              <span class="step-num">02</span>
+              <h2>Дата и время</h2>
+              <span class="step-hint" id="slot-hint">сначала выберите услугу</span>
+            </div>
+            <div class="date-strip" id="date-strip" role="group" aria-label="Дата визита"></div>
+            <div class="slots" id="slots" aria-live="polite">
+              <p class="empty-note">Выберите услугу, и покажем свободное время на четыре поста.</p>
+            </div>
+          </section>
+
+          <section class="step" id="step-3">
+            <div class="step-head">
+              <span class="step-num">03</span>
+              <h2>Автомобиль</h2>
+              <span class="step-hint">необязательно</span>
+            </div>
+            <div class="field-grid">
+              <label class="field"><span>Марка</span>
+                <input id="brand-filter" class="brand-filter" placeholder="Поиск: Kia, Lada, Toyota…" autocomplete="off">
+                <select id="car-brand" autocomplete="off">
+                  <option value="">Не указана</option>
+                </select>
+              </label>
+              <label class="field"><span>Модель</span>
+                <select id="car-model" autocomplete="off" disabled>
+                  <option value="">Сначала выберите марку</option>
+                </select>
+              </label>
+              <label class="field"><span>Госномер</span><input id="car-plate" placeholder="А123ВС77" autocomplete="off"></label>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="corporate">
+              <span>Корпоративный автомобиль: нужен закрывающий пакет документов</span>
+            </label>
+            <div class="corp-fields" id="corp-fields" hidden>
+              <label class="field"><span>Компания</span><input id="company" placeholder="ООО «…»" autocomplete="organization"></label>
+            </div>
+          </section>
+
+          <section class="step" id="step-4">
+            <div class="step-head">
+              <span class="step-num">04</span>
+              <h2>Подтверждение</h2>
+              <span class="step-hint">телефон для связи</span>
+            </div>
+            <div class="field-grid">
+              <label class="field"><span>Имя</span><input id="name" placeholder="Как к вам обращаться" autocomplete="name"></label>
+              <label class="field"><span>Телефон</span><input id="phone" type="tel" inputmode="tel" placeholder="+7 900 000-00-00" autocomplete="tel" value="+7" maxlength="18"></label>
+            </div>
+            <p class="consent">Демо работает локально: данные не уходят за пределы этого компьютера. В рабочей версии: согласие на обработку персональных данных и политика конфиденциальности.</p>
+          </section>
+        </div>
+
+        <aside class="rail">
+          <div class="summary">
+            <div class="summary-head">
+              <span>Ваша запись</span>
+              <span class="summary-id" id="summary-id">черновик</span>
+            </div>
+            <dl class="summary-list">
+              <div><dt>Услуга</dt><dd id="sum-service">не выбрана</dd></div>
+              <div><dt>Когда</dt><dd id="sum-when"></dd></div>
+              <div><dt>Авто</dt><dd id="sum-car"></dd></div>
+              <div><dt>Стоимость</dt><dd id="sum-price"></dd></div>
+            </dl>
+            <button class="btn btn-primary" id="submit-booking" disabled>Записаться</button>
+            <p class="summary-note">Напомним за день и за 2 часа. Перенести или отменить запись можно в чате с ботом.</p>
+          </div>
+
+          <div class="shift">
+            <div class="shift-head">
+              <span>Смена сегодня</span>
+              <span id="shift-load"></span>
+            </div>
+            <div class="loadbar"><span id="loadbar-fill"></span></div>
+            <p class="shift-note" id="shift-note"></p>
+            <ul class="masters" id="masters"></ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЭКРАН АДМИНКИ -->
+  <section class="view" data-view-panel="admin" hidden>
+    <div class="wrap">
+      <div class="admin-head">
+        <div>
+          <h1 class="h1-sm">Смена</h1>
+        </div>
+        <div class="date-nav" aria-label="Дата смены">
+          <button class="icon-btn" id="prev-day" aria-label="Предыдущий день">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>
+          </button>
+          <button class="date-current" id="today-btn" title="Вернуться к сегодня">
+            <span id="admin-date-label"></span>
+            <small id="admin-weekday"></small>
+          </button>
+          <button class="icon-btn" id="next-day" aria-label="Следующий день">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>
+          </button>
+        </div>
+        <div class="sync"><span class="dot-live"></span><span id="sync-time">обновлено</span></div>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="admin-grid">
+        <div class="board" id="board" aria-live="polite"></div>
+        <aside class="admin-rail">
+          <div class="rail-block">
+            <div class="rail-head"><h2>Лента клиенту</h2><span class="rail-tag">Telegram</span></div>
+            <div class="feed" id="feed"></div>
+          </div>
+          <div class="rail-block">
+            <div class="rail-head"><h2>Напомнить на завтра</h2><span class="rail-tag" id="remind-count">0</span></div>
+            <div id="reminders"></div>
+          </div>
+          <div class="rail-block">
+            <div class="rail-head"><h2>Корпоративные парки</h2><span class="rail-tag">демо</span></div>
+            <div id="fleets"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЭКРАН БОТА -->
+  <section class="view" data-view-panel="bot" hidden>
+    <div class="wrap">
+      <div class="bot-head">
+        <div>
+          <h1 class="h1-sm">Клиент не звонит:<br>он нажимает кнопки.</h1>
+        </div>
+        <p class="bot-lede">Диалог ниже рабочий: запись создаётся в той же базе, что и на сайте. Смена статуса в админке приходит клиенту сообщением.</p>
+      </div>
+
+      <div class="bot-grid">
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="phone-head">
+              <span class="avatar">A8</span>
+              <span class="phone-name"><strong>Автоклуб8</strong><small>бот записи, онлайн</small></span>
+              <button class="icon-btn" id="bot-reset" title="Сбросить диалог" aria-label="Сбросить диалог">↺</button>
+            </div>
+            <div class="chat" id="chat" aria-live="polite"></div>
+            <form class="chat-input" id="chat-form">
+              <input id="chat-text" placeholder="Сообщение" autocomplete="off" aria-label="Сообщение боту">
+              <button type="submit" aria-label="Отправить">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h10M8 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg>
+              </button>
+            </form>
+          </div>
+          <p class="phone-caption">Так бот выглядит в Telegram. Попробуйте записаться кнопками: это настоящая запись в базе демо.</p>
+        </div>
+
+        <aside class="bot-rail">
+          <div class="rail-block">
+            <div class="rail-head"><h2>Что умеет бот</h2><span class="rail-tag">24/7</span></div>
+            <ul class="cap-list">
+              <li><strong>Запись без звонка.</strong> Услуга, дата, время, телефон: за минуту.</li>
+              <li><strong>Подтверждение.</strong> Клиент сразу видит номер записи и адрес.</li>
+              <li><strong>Напоминания.</strong> За день и за 2 часа, меньше неявок.</li>
+              <li><strong>Статус ремонта.</strong> «Принят в работу», «готов к выдаче» приходят сообщением.</li>
+              <li><strong>Корпоративные парки.</strong> Плановое ТО по графику и пробегу.</li>
+              <li><strong>Перенос и отмена.</strong> Без звонка администратору.</li>
+            </ul>
+          </div>
+          <div class="rail-block">
+            <div class="rail-head"><h2>Исходящие клиентам</h2><span class="rail-tag">live</span></div>
+            <div class="feed" id="bot-feed"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<dialog id="done-dialog">
+  <div class="dialog-in">
+    <h2>Запись создана</h2>
+    <p class="dialog-id" id="done-id"></p>
+    <p class="dialog-text" id="done-text"></p>
+    <dl class="dialog-list" id="done-list"></dl>
+    <div class="dialog-actions">
+      <a class="btn btn-ghost" id="done-ics" href="#">В календарь</a>
+      <button class="btn btn-primary" id="done-close">Готово</button>
+    </div>
+    <p class="summary-note">Напоминания придут в Telegram: за день и за 2 часа до визита.</p>
+  </div>
+</dialog>
+
+<!-- ДЕМО-КАРТОЧКА МЕССЕНДЖЕРА: как сообщение выглядит у клиента -->
+<dialog class="msg-dialog" id="msg-dialog">
+  <div class="msg-mock">
+    <div class="msg-mock-head">
+      <span class="msg-avatar">A8</span>
+      <span class="msg-mock-name"><strong>Автоклуб8</strong><small>бот записи, онлайн</small></span>
+    </div>
+    <div class="msg-bubble">
+      <p class="msg-text" id="msg-text"></p>
+      <span class="msg-time" id="msg-time"></span>
+    </div>
+    <div class="msg-note" id="msg-note">Демо: сообщение не отправлено — токен не подключён.</div>
+    <button class="btn btn-primary" id="msg-close">Понятно</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="noscript">Для демо нужен JavaScript. Включите его в браузере.</p></noscript>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
